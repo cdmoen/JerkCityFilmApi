@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <body>
+    <button onclick="getBooks()">Get all books</button>
+    <button onclick="addBook()">Add a book</button>
+    <form onsubmit="register(event)">
+      <input type="text" placeholder="username" id="username" />
+      <input type="password" placeholder="password" id="password" />
+      <button type="submit">Register</button>
+    </form>
+    <pre id="output"></pre>
+
+    <script>
+      async function getBooks() {
+        const response = await fetch("http://localhost:3000/books");
+        const data = await response.json();
+        document.getElementById("output").textContent = JSON.stringify(
+          data,
+          null,
+          2,
+        );
+      }
+
+      async function addBook() {
+        const book = {
+          title: "The Hobbit 2 electric boogaloo",
+          author: "Tolkien's Jerk Son",
+        };
+
+        try {
+          const response = await fetch("http://localhost:3000/books", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(book),
+          });
+          if (!response.ok) {
+            throw new Error("Network response was not ok");
+          }
+          console.log("Book was successfully added!");
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      async function register(event) {
+        event.preventDefault();
+        const username = document.getElementById("username").value;
+        const password = document.getElementById("password").value;
+        try {
+          const response = await fetch("http://localhost:3000/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              username: username,
+              password: password,
+            }),
+          });
+          if (!response.ok) {
+            throw new Error("Network response was not ok");
+          }
+          const data = await response.json();
+          console.log("User was successfully registered!");
+          console.log(data);
+        } catch (err) {
+          console.error(err);
+        }
+      }
+    </script>
+  </body>
+</html>
