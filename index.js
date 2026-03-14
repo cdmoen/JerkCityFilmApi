@@ -5,7 +5,12 @@ const app = express();
 
 const PORT = process.env.PORT || 3000;
 
-const allowedOrigins = ["http://127.0.0.1:5500"];
+const API_KEY = process.env.API_KEY;
+
+const allowedOrigins = [
+  "https://jerk-city-film-app.vercel.app",
+  "http://localhost:5173",
+];
 
 app.use(
   cors({
@@ -34,6 +39,30 @@ let users = [
 ];
 let nextUserId = 4;
 
+/* 
+=======================
+    REQUIRE API KEY
+=======================
+*/
+function requireApiKey(req, res, next) {
+  const key = req.headers["x-api-key"];
+
+  if (!key) {
+    return res.status(401).json({ error: "No API key provided" });
+  }
+
+  if (key !== API_KEY) {
+    return res.status(403).json({ error: "Invalid API key" });
+  }
+
+  next();
+}
+
+/* 
+=======================
+    REGISTER USER
+=======================
+*/
 app.post("/register", (req, res) => {
   const { username, password } = req.body;
 
@@ -52,9 +81,21 @@ app.post("/register", (req, res) => {
   return res.status(201).json(newUser);
 });
 
+/* 
+=======================
+      GET BOOKS
+=======================
+*/
+
 app.get("/books", (req, res) => {
   res.json(books);
 });
+
+/* 
+=======================
+    GET BOOK BY ID
+=======================
+*/
 
 app.get("/books/:id", (req, res) => {
   const book = books.find((b) => b.id === Number(req.params.id));
@@ -62,12 +103,24 @@ app.get("/books/:id", (req, res) => {
   res.json(book);
 });
 
+/* 
+=======================
+      CREATE BOOK
+=======================
+*/
+
 app.post("/books", (req, res) => {
   const { title, author } = req.body;
   const newBook = { id: nextId++, title, author };
   books.push(newBook);
   res.status(201).json(newBook);
 });
+
+/* 
+=======================
+   UPDATE BOOK BY ID
+=======================
+*/
 
 app.put("/books/:id", (req, res) => {
   const book = books.find((b) => b.id === Number(req.params.id));
@@ -77,6 +130,11 @@ app.put("/books/:id", (req, res) => {
   res.json(book);
 });
 
+/* 
+=======================
+     DELETE BOOK
+=======================
+*/
 app.delete("/books/:id", (req, res) => {
   books = books.filter((b) => b.id !== Number(req.params.id));
   res.status(204).send();
